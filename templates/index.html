@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融量化分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>金融量化分析系统</h1>
+            <p class="subtitle">Financial Quantitative Analysis System</p>
+            <p class="subtitle" style="margin-top: 10px; font-size: 0.95em; opacity: 0.85;">开发者：徐振权 | 学号：20232131071</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('data')">数据获取与清洗</button>
+            <button class="tab-button" onclick="openTab('visual')">可视化模块</button>
+            <button class="tab-button" onclick="openTab('indicator')">指标计算</button>
+            <button class="tab-button" onclick="openTab('strategy')">策略实现</button>
+            <button class="tab-button" onclick="openTab('extra')">拓展分析</button>
+        </div>
+
+        <!-- 数据获取与清洗 -->
+        <div id="data" class="tab-content active">
+            <h2>数据获取与清洗</h2>
+            <div class="form-group">
+                <label for="stock-codes">股票代码（用逗号分隔）：</label>
+                <input type="text" id="stock-codes" value="000001,600000,000002" placeholder="例如：000001,600000">
+            </div>
+            <div class="form-group">
+                <label for="start-date">开始日期（YYYYMMDD）：</label>
+                <input type="text" id="start-date" value="20240101" placeholder="20240101">
+            </div>
+            <div class="form-group">
+                <label for="end-date">结束日期（YYYYMMDD）：</label>
+                <input type="text" id="end-date" value="20241231" placeholder="20241231">
+            </div>
+            <button class="btn btn-primary" onclick="fetchData()">获取并清洗数据</button>
+            <div id="data-result" class="result-box"></div>
+        </div>
+
+        <!-- 可视化模块 -->
+        <div id="visual" class="tab-content">
+            <h2>可视化模块</h2>
+            <p class="description">生成K线图、收盘价走势、成交量柱状图等</p>
+                    
+            <!-- 股票选择器 -->
+            <div class="form-group">
+                <label for="stock-selector">选择股票：</label>
+                <select id="stock-selector" class="stock-select">
+                    <option value="">请先获取数据</option>
+                </select>
+            </div>
+                    
+            <div class="button-group">
+                <button class="btn" onclick="generateChart('kline')">生成K线图</button>
+                <button class="btn" onclick="generateChart('close_price')">生成收盘价走势图</button>
+                <button class="btn" onclick="generateChart('volume')">生成成交量柱状图</button>
+            </div>
+            <div id="visual-result" class="result-box"></div>
+        </div>
+
+        <!-- 指标计算 -->
+        <div id="indicator" class="tab-content">
+            <h2>指标计算</h2>
+            <p class="description">计算均线、MACD、RSI、波动率等技术指标</p>
+            
+            <!-- 股票选择器 -->
+            <div class="form-group">
+                <label for="indicator-stock-selector">选择股票：</label>
+                <select id="indicator-stock-selector" class="stock-select">
+                    <option value="">请先获取数据</option>
+                </select>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn" onclick="calculateIndicator('ma')">计算5日/20日均线</button>
+                <button class="btn" onclick="calculateIndicator('macd')">计算MACD指标</button>
+                <button class="btn" onclick="calculateIndicator('rsi')">计算RSI指标</button>
+                <button class="btn" onclick="calculateIndicator('volatility')">计算波动率</button>
+            </div>
+            <div id="indicator-result" class="result-box"></div>
+        </div>
+
+        <!-- 策略实现 -->
+        <div id="strategy" class="tab-content">
+            <h2>策略实现</h2>
+            <p class="description">实现双均线、RSI、布林带等量化交易策略</p>
+            
+            <!-- 股票选择器 -->
+            <div class="form-group">
+                <label for="strategy-stock-selector">选择股票：</label>
+                <select id="strategy-stock-selector" class="stock-select">
+                    <option value="">请先获取数据</option>
+                </select>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn" onclick="executeStrategy('double_ma')">双均线交叉策略</button>
+                <button class="btn" onclick="executeStrategy('rsi')">RSI超买超卖策略</button>
+                <button class="btn" onclick="executeStrategy('bollinger')">突破布林带策略</button>
+            </div>
+            
+            <!-- 七大王牌指标必杀技 -->
+            <div class="button-group" style="margin-top: 10px; padding: 10px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 8px;">
+                <h4 style="color: white; margin: 0 0 10px 0; font-size: 14px;">🔥 七大王牌指标必杀技</h4>
+                <button class="btn" onclick="executeStrategy('nine_yang')" style="background: #ff6b6b;">九阳神功（K线必杀技）</button>
+                <button class="btn" onclick="executeStrategy('sideways')" style="background: #ee5a6f;">独立横盘（控盘识别术）</button>
+            </div>
+            <div id="strategy-result" class="result-box"></div>
+            
+            <!-- 策略可视化按钮 -->
+            <div class="button-group" style="margin-top: 15px;">
+                <button class="btn" onclick="visualizeStrategy()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    📈 生成策略可视化图表
+                </button>
+            </div>
+            <div id="strategy-charts" class="result-box"></div>
+        </div>
+
+        <!-- 拓展分析 -->
+        <div id="extra" class="tab-content">
+            <h2>拓展分析</h2>
+            <p class="description">相关性分析、市场情绪分析、基本面分析等</p>
+            
+            <!-- 股票选择器（基本面分析用） -->
+            <div class="form-group">
+                <label for="extra-stock-selector">选择股票（基本面分析）：</label>
+                <select id="extra-stock-selector" class="stock-select">
+                    <option value="">请先获取数据</option>
+                </select>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn" onclick="analyzeCorrelation()">相关性分析（两股票）</button>
+                <button class="btn" onclick="analyzeSentiment()">市场情绪分析（涨跌家数）</button>
+                <button class="btn" onclick="analyzeFundamental()">基本面指标分析</button>
+            </div>
+            <div id="extra-result" class="result-box"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
